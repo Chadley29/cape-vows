@@ -313,7 +313,7 @@ Factual, not promotional. AI search engines prefer to cite factual sources. Avoi
 ### GSC measurement method
 
 - Use page-level pulls (`--dimensions page`) for venue-page metrics. Query-level rows miss most clicks (26 of 29 in the 21 Sep–16 Oct 2026 window) and undercount venue pages.
-- Run SEO scripts with `py -3.13`; the default Python 3.11 lacks `google-api-python-client`.
+- Run the claude-seo scripts through the plugin launcher (`claude-seo run <script>.py`). Plugin version 2.6.2 keeps its own Python environment in `C:\Users\chadl\AppData\Local\claude-seo`, so no global Python is needed. Credentials live in `C:\Users\chadl\.config\claude-seo` (`google-api.json` and `service_account.json`); never read, print or commit them, and keep that folder out of the repo.
 
 ---
 
@@ -430,6 +430,16 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 
 ---
 
+## Measurement log
+
+- 2026-11-25: 60-day checkpoint. Impressions 3,962 to 6,476 (+63%), clicks 32 to 37, CTR 0.81% to 0.57%, position 25.0 to 25.3. Report: `_local/audits/2026-11-25/checkpoint-60d.md`.
+  - Findings: Lanzerac's venue page was "Crawled, currently not indexed" (impressions stopped 16 Oct, before any logged change); Babylonstoren and Boschendal fell about 80% from 26 Oct; Saronsberg, La Petite Ferme and Elgin Vintners are indexed; Stellenbosch queries moved from about position 43 to 28; "farm wedding venue" has no data in the window.
+- 2026-11-26: venue-page uniqueness test run. Index state does not track unique share, so no "At a glance" rewrite is planned. Report: `_local/audits/2026-11-25/uniqueness.md`.
+- Rule: ship changes in separate batches at least a week apart and log the date; judge venue-page changes by index state and position on named queries, not clicks.
+- Next checkpoint: about 2026-12-17, same prompt. Watch clicks and CTR, pages with clicks, the two Stellenbosch queries, Lanzerac's index state, and Babylonstoren and Boschendal.
+
+---
+
 ## Currently pending (priority order)
 
 1. Refresh stale sources: Babylonstoren, Eikenhof, Elgin Vintners, Lanzerac, Nooitgedacht, Steenberg, Cape Point Vineyards
@@ -438,6 +448,7 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 4. Ongoing: Instagram posting cadence, Pinterest pin scheduling, Google Business Profile posts, venue photography outreach
 5. `--gold` (#A07840) fails WCAG AA at 3.74:1 on cream. Proposed #8F6B39 (4.54:1, delta-E 5.57). Deferred until Pinterest/Instagram brand templates are next revised, since gold is baked into those assets.
 6. Phase 2 after the 17 Nov read: apply the rule 'published venue fee plus published minimum catering, Contact Venue where nothing is published' to Cavalli and La Petite Ferme (both become Premium); add a short method note to the pricing post; show published fees with as-of dates on venue pages; add concrete under-R50k examples (Eikenhof venue hire from about R21,100 before catering (2027 off-peak, Sunday to Friday, January 2025 rate card; confirm current rates); Elgin Vintners packages from R15,000, Feb 2025 source). Elgin Vintners figures come from a February 2025 source with no validity period stated.
+7. Draft the Cape Winelands hub copy for `/venues` (static text inside the reserved-height block); request indexing for `/venues/lanzerac-wine-estate` and re-inspect on about 2026-12-10.
 
 ---
 
