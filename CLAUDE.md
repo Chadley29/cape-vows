@@ -413,7 +413,7 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 | `astro-build/astro.config.mjs` | `output: 'static'`, `format: 'file'`, `trailingSlash: 'never'`, `site:` (base for canonicals)                                 |
 | `src/App.jsx`, `index.html`  | **Legacy Vite SPA. Not deployed.** Reference only for fact-checked copy.                                                       |
 | `public/`                    | Legacy asset folder. The deployed copies live in `astro-build/public/`. **Edit both or they drift.**                           |
-| `vercel.json`                | Astro build config: buildCommand, outputDirectory, cleanUrls, trailingSlash                                                    |
+| `vercel.json`                | Astro build config: buildCommand, outputDirectory, cleanUrls, trailingSlash, redirects (the only place redirects live; use `"statusCode": 301`, since `"permanent": true` sends a 308) |
 | `.gitignore`                 | Standard ignores (`node_modules/`, `dist/`, etc.) + `/_local/`                                                                 |
 | `_local/`                    | **Not tracked by git.** Venue source material and local-only working notes. (This file lives at the repo root and *is* tracked.) See `_local/README.md`. |
 | `_local/venue-details/`      | Source PDFs and `.md` reference docs used for the fact-check pass (all 24 venues covered)                                    |
@@ -436,6 +436,7 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 - 2026-11-26: Cape Winelands hub page added (/venues/cape-winelands); shipped alone, no other page changes for a week
 - 2026-11-28: Cavalli capacity corrected to "Up to 350" in venues.js and the pricing post (source: main function venue seats 350, or 300 with a dance floor; the 400 figure is standing in the Sunken Garden); hub wording changed to "we found no published wedding price for {c} of the {n}"; 7 routes changed (sitemap lastmod)
 - 2026-11-28: hub FAQ questions scoped to the Cape Vows directory (wording only)
+- 2026-11-28: 301 redirect from /venues/elgin-ridge-wines to /venues/elgin-vintners added in vercel.json (old slug of the same listing, renamed in the fact-check pass; the old URL returned 404)
 
 ---
 

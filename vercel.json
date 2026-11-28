@@ -3,5 +3,12 @@
   "outputDirectory": "astro-build/dist",
   "installCommand": "cd astro-build && npm install",
   "trailingSlash": false,
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/venues/elgin-ridge-wines",
+      "destination": "/venues/elgin-vintners",
+      "statusCode": 301
+    }
+  ]
 }
