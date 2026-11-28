@@ -451,7 +451,7 @@ export const POSTS = [
         paras: [
           "Babylonstoren in the Franschhoek Valley and Boschendal Wine Estate are the reference points at this tier. Both are internationally recognised. Both have been photographed extensively. Both come with a level of operational excellence, from farm-to-table catering to heritage accommodation, that justifies the price for couples for whom the venue is the centrepiece of the day.",
           "At this level, you are not just booking a space. You are booking an experience that the venue has refined over years. The trade-off is less flexibility: peak dates book years in advance, minimum spends apply, and the venue's vision of a wedding is likely more structured than at smaller estates.",
-          "Worth noting on capacity: Babylonstoren seats up to 100 and Boschendal up to 200, so the luxury tier is not automatically the large-wedding tier. Cavalli Estate, in the mid-range tier, seats up to 400.",
+          "Worth noting on capacity: Babylonstoren seats up to 100 and Boschendal up to 200, so the luxury tier is not automatically the large-wedding tier. Cavalli Estate, in the mid-range tier, seats up to 350.",
         ],
       },
       {

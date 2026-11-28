@@ -57,7 +57,7 @@ export const VENUES = [
     region: "Cape Winelands",
     town: "Somerset West",
     type: "Wine Estate",
-    capacity: "Up to 400",
+    capacity: "Up to 350",
     price: "Mid-Range (R50–150k)",
     address: "R44, Somerset West, Helderberg",
     phone: "021 855 3218",

@@ -60,7 +60,7 @@ if (description.length >= 155) {
 }
 const canonical = 'https://capevows.co.za/venues/cape-winelands';
 
-const intro = `The Cape Vows directory lists ${n} wedding venues in the Cape Winelands: ${count('Stellenbosch')} in and around Stellenbosch, ${count('Franschhoek')} in the Franschhoek Valley, ${count('Somerset West')} in Somerset West and ${count('Tulbagh')} in Tulbagh. Where venues publish a guest capacity it ranges from ${capMin} to ${capMax}, and ${priceContact} of the ${n} publish no wedding price, so we list them as Contact Venue.`;
+const intro = `The Cape Vows directory lists ${n} wedding venues in the Cape Winelands: ${count('Stellenbosch')} in and around Stellenbosch, ${count('Franschhoek')} in the Franschhoek Valley, ${count('Somerset West')} in Somerset West and ${count('Tulbagh')} in Tulbagh. Where venues publish a guest capacity it ranges from ${capMin} to ${capMax}, and we found no published wedding price for ${priceContact} of the ${n}, so we list them as Contact Venue.`;
 
 const townIntro = (t) =>
   count(t) === 1
@@ -83,7 +83,7 @@ const faqs = [
   },
   {
     q: 'Do all Cape Winelands venues publish their wedding prices?',
-    a: `No. ${pricePublished} of the ${n} venues publish a wedding price, which we show as a price tier. The other ${priceContact} are listed as Contact Venue, so ask for a quote when you enquire.`,
+    a: `No. We found no published wedding price for ${priceContact} of the ${n} venues, so we list them as Contact Venue and you should ask for a quote when you enquire. The other ${pricePublished} are shown with a price tier.`,
   },
 ];
 
@@ -162,7 +162,7 @@ const jsonLd = JSON.stringify([
     <h2 class="blog-post-h2">How to choose</h2>
     <p class="blog-post-p">{`Guest capacity ranges from ${capMin} to ${capMax} among the ${capPublished} venues that publish one, and ${capSmall} of them cap at 80 guests or fewer, so confirm your guest number first.`}</p>
     <p class="blog-post-p">{`On-site accommodation is confirmed at ${accYes} of the ${n} venues, not yet confirmed at ${accUnconfirmed} and confirmed as not available at ${accNo}, so ask about it when you enquire.`}</p>
-    <p class="blog-post-p">{`Only ${pricePublished} of the ${n} venues publish a wedding price, so treat the price tiers as a guide. Our `}<a href="/blog/wedding-venue-prices-stellenbosch-winelands" class="blog-venue-link">guide to wedding venue prices in Stellenbosch and the Winelands</a>{' explains the tiers.'}</p>
+    <p class="blog-post-p">{`We found no published wedding price for ${priceContact} of the ${n} venues, so treat the price tiers as a guide. Our `}<a href="/blog/wedding-venue-prices-stellenbosch-winelands" class="blog-venue-link">guide to wedding venue prices in Stellenbosch and the Winelands</a>{' explains the tiers.'}</p>
     <p class="blog-post-p">{'Peak season and wind are covered in our '}<a href="/blog/best-seasons-cape-wedding" class="blog-venue-link">guide to the best seasons for a Cape wedding</a>.</p>
 
     <h2 class="blog-post-h2">Beyond the Winelands</h2>
