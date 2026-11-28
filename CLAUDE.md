@@ -435,6 +435,7 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 - 2026-10-25: enquiry modal hero (badge no longer overlaps the title, close button moved to the corner) and date field overflow fixed; UI only, no sitemap lastmod change
 - 2026-11-26: Cape Winelands hub page added (/venues/cape-winelands); shipped alone, no other page changes for a week
 - 2026-11-28: Cavalli capacity corrected to "Up to 350" in venues.js and the pricing post (source: main function venue seats 350, or 300 with a dance floor; the 400 figure is standing in the Sunken Garden); hub wording changed to "we found no published wedding price for {c} of the {n}"; 7 routes changed (sitemap lastmod)
+- 2026-11-28: hub FAQ questions scoped to the Cape Vows directory (wording only)
 
 ---
 
