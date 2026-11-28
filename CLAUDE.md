@@ -29,7 +29,7 @@ Edit → commit → push to `main` → Vercel auto-deploys. All work happens dir
 `buildCommand: cd astro-build && npm run build` · `outputDirectory: astro-build/dist` · `cleanUrls: true` · `trailingSlash: false`.
 Vercel's Root Directory must stay at the repo root, or the `cd astro-build` prefix doubles up and the build fails.
 
-**Path B is done.** The prerender problem it was scoped to solve is resolved by Astro's static output: 37 pre-rendered HTML pages, full body content visible to non-JS crawlers.
+**Path B is done.** The prerender problem it was scoped to solve is resolved by Astro's static output: 41 pre-rendered HTML pages, full body content visible to non-JS crawlers.
 
 ## Critical infrastructure note
 
@@ -124,11 +124,13 @@ CSS variables are defined on `:root`. **Never use hardcoded hex colours in compo
 {
   id, slug, name, region, type, capacity, price,
   address, phone, website, description, features[], highlight,
-  driveTime?
+  town?, driveTime?
 }
 ```
 
 `driveTime` (optional): Optional per-venue override of the REGION_CONTEXT drive time, used by getVenueFaqs. Set for the-12-apostles-hotel and cape-point-vineyards because the Atlantic Seaboard region text was too coarse for them.
+
+`town`: set on every Cape Winelands venue and on no other region. One of Stellenbosch, Franschhoek, Somerset West or Tulbagh, matching the town in the venue's `address`. Required for Cape Winelands venues: the hub page fails the build, naming the slug, if a Winelands venue has no `town` or an unknown one. Adding any field to `VENUES` also changes the serialised `EnquiryModal` props in each affected venue page's HTML (not its visible text), so expect those files to differ in a build diff.
 
 **Regions:** Cape Winelands · Constantia Valley · Cape Town City · Atlantic Seaboard · Overberg (5 regions — not 8; older content/social copy referencing "8 regions" is wrong and should be corrected if found)
 
@@ -208,6 +210,10 @@ Placed between the FAQ accordion and the related-venues block (see below). Deriv
 ### Related venues (venue pages)
 
 Related-venues block (`venues/[slug].astro`): deterministic rotation, not the first three same-region venues. Takes same-region venues in `venues.js` order starting after the current venue (wrapping), up to 3. Small regions are topped up from other regions by fewest inbound links so far, ties broken by `venues.js` order. Result: every venue receives exactly 3 internal links from other venue pages. Heading is 'More venues in {region}' only when all three are same-region, otherwise 'More venues to consider'. Do not revert to `slice(0, 3)`; that concentrated links on the first three venues and left later-listed ones with none. Inbound-link tables: `_local/audits/2026-10-19/inbound-before.md` and `inbound-after.md`.
+
+### Cape Winelands hub (`/venues/cape-winelands`)
+
+Static page, `astro-build/src/pages/venues/cape-winelands.astro`, fully server-rendered with no islands. It reads `VENUES` (filtered to region "Cape Winelands"), `VENUES_WITH_ACCOMMODATION` and `ACCOMMODATION_NO` from `constants.js`, and computes every number at build time: venue count, count per town, the published-capacity range and how many publish one, how many cap at 80 or fewer, price-tier counts, and the three accommodation states. No count is hardcoded, so correcting a Winelands venue's data updates the page on the next build. Sections: answer-first intro, one section per town (Stellenbosch, Franschhoek, Somerset West, Tulbagh), "How to choose", "Beyond the Winelands", a three-question FAQ, and a CTA to `/venues?region=Cape%20Winelands`. JSON-LD: CollectionPage with an ItemList of the venue URLs, BreadcrumbList, and an FAQPage built from the same array as the visible FAQ. The only new CSS rule is `.hub-faq-q` in `global.css`. Linked from the `/venues` header and from the homepage "Cape Winelands" region tag. It is a static route, so `venues/[slug].astro` does not generate it.
 
 ### FAQ accordion (per venue page)
 
@@ -293,7 +299,7 @@ This is deliberate for AI search citation (Gemini, Perplexity will extract the f
 
 ### Body-content visibility
 
-The site is statically generated — Astro builds 37 HTML pages at deploy time, full body content visible to all crawlers.
+The site is statically generated — Astro builds 41 HTML pages at deploy time, full body content visible to all crawlers.
 
 Note: Vercel's build container cannot launch Chromium (`@sparticuz/chromium` tested and confirmed failing) and Prerender.io has no free tier (min $49/mo as of late 2025) — both were evaluated and rejected as prerender approaches before the Astro migration.
 
@@ -427,6 +433,7 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 - 2026-10-25: price tiers aligned with published figures (Zorgvliet, La Cotte, Mont Rochelle to Contact Venue; Lourensford to Mid-Range; Belmond to Premium)
 - 2026-10-25: primary venue CTA shortened to 'Enquire' (aria-label keeps the venue name); mobile sticky bar no longer covers the open enquiry modal; no sitemap lastmod change because these are UI fixes
 - 2026-10-25: enquiry modal hero (badge no longer overlaps the title, close button moved to the corner) and date field overflow fixed; UI only, no sitemap lastmod change
+- 2026-11-26: Cape Winelands hub page added (/venues/cape-winelands); shipped alone, no other page changes for a week
 
 ---
 
@@ -459,7 +466,7 @@ All 24 venues now have source material from the venue itself in `_local/venue-de
 - Don't introduce new dependencies without confirming first
 - `App.jsx` is legacy and not deployed. Edit `astro-build/src/` for all application changes.
 - Read the existing route map before adding new routes (slug matches must come last)
-- When adding new venues, also update `VENUES_WITH_ACCOMMODATION` or `ACCOMMODATION_NO` if relevant, and the sitemap
+- When adding new venues, also update `VENUES_WITH_ACCOMMODATION` or `ACCOMMODATION_NO` if relevant, and the sitemap; a Cape Winelands venue also needs a `town` (the build fails without one)
 - When making multi-part changes, show diffs incrementally (one logical change at a time) rather than batching everything into one uneditable diff — this has been the working pattern throughout and should continue
 - Don't run git commands (add/commit/push) unless explicitly asked — commits are made via GitHub Desktop after manual review
 

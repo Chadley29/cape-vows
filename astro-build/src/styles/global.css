@@ -140,6 +140,7 @@
   .blog-venue-link:hover { color: var(--gold); }
   .blog-post-notice { background: rgba(160,120,64,0.09); border-left: 3px solid var(--gold); padding: 1rem 1.25rem; border-radius: 0 3px 3px 0; font-family: var(--ff-body); font-size: 0.93rem; color: var(--text); line-height: 1.7; margin: 1.5rem 0; }
   .blog-post-cta { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+  .hub-faq-q { font-family: var(--ff-serif); font-size: 1.1rem; color: var(--green); margin: 1.5rem 0 0.5rem; line-height: 1.35; }
   @media (max-width: 480px) {
     .blog-post { padding: 2rem 1rem 4rem; }
     .blog-post-title { font-size: 1.65rem; }

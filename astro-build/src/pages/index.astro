@@ -138,7 +138,7 @@ const canonical = 'https://capevows.co.za';
     <div class="tags">
       {regions.map((r) => (
         <a
-          href={`/venues?region=${encodeURIComponent(r)}`}
+          href={r === 'Cape Winelands' ? '/venues/cape-winelands' : `/venues?region=${encodeURIComponent(r)}`}
           class="tag active"
           style="text-decoration: none;"
         >

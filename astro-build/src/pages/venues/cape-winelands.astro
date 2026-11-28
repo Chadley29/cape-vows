@@ -1,0 +1,185 @@
+---
+import Base from '../../layouts/Base.astro';
+import { VENUES } from '../../data/venues.js';
+import {
+  displayCapacity,
+  displayPrice,
+  VENUES_WITH_ACCOMMODATION,
+  ACCOMMODATION_NO,
+} from '../../data/constants.js';
+
+// Cape Winelands hub. Every number on this page is computed from VENUES and
+// constants.js at build time; nothing is hardcoded.
+const TOWNS = ['Stellenbosch', 'Franschhoek', 'Somerset West', 'Tulbagh'];
+
+const winelands = VENUES.filter((v) => v.region === 'Cape Winelands');
+for (const v of winelands) {
+  if (!v.town) throw new Error(`cape-winelands.astro: Winelands venue "${v.slug}" has no town`);
+  if (!TOWNS.includes(v.town)) {
+    throw new Error(`cape-winelands.astro: venue "${v.slug}" has unknown town "${v.town}"`);
+  }
+}
+
+const n = winelands.length;
+const byTown = Object.fromEntries(TOWNS.map((t) => [t, winelands.filter((v) => v.town === t)]));
+const count = (t) => byTown[t].length;
+
+const caps = winelands
+  .map((v) => v.capacity.match(/^Up to (\d+)$/))
+  .filter(Boolean)
+  .map((m) => Number(m[1]));
+const capPublished = caps.length;
+const capMin = Math.min(...caps);
+const capMax = Math.max(...caps);
+const capSmall = caps.filter((c) => c <= 80).length;
+
+const tiers = {
+  Luxury: winelands.filter((v) => v.price.startsWith('Luxury')).length,
+  Premium: winelands.filter((v) => v.price.startsWith('Premium')).length,
+  'Mid-Range': winelands.filter((v) => v.price.startsWith('Mid-Range')).length,
+  'Contact Venue': winelands.filter((v) => v.price === 'Contact Venue').length,
+};
+const priceContact = tiers['Contact Venue'];
+const pricePublished = n - priceContact;
+
+const accYes = winelands.filter((v) => VENUES_WITH_ACCOMMODATION.has(v.slug)).length;
+const accNo = winelands.filter((v) => ACCOMMODATION_NO.has(v.slug)).length;
+const accUnconfirmed = n - accYes - accNo;
+
+const topCount = Math.max(...TOWNS.map(count));
+const topTowns = TOWNS.filter((t) => count(t) === topCount);
+const topTownsText =
+  topTowns.length === 1
+    ? topTowns[0]
+    : `${topTowns.slice(0, -1).join(', ')} and ${topTowns[topTowns.length - 1]}`;
+
+const title = 'Wedding Venues in the Cape Winelands by Town | Cape Vows';
+const description = `${n} Cape Winelands wedding venues across Stellenbosch, Franschhoek, Somerset West and Tulbagh, with capacity and price tier for each.`;
+if (description.length >= 155) {
+  throw new Error(`cape-winelands.astro: meta description is ${description.length} characters`);
+}
+const canonical = 'https://capevows.co.za/venues/cape-winelands';
+
+const intro = `The Cape Vows directory lists ${n} wedding venues in the Cape Winelands: ${count('Stellenbosch')} in and around Stellenbosch, ${count('Franschhoek')} in the Franschhoek Valley, ${count('Somerset West')} in Somerset West and ${count('Tulbagh')} in Tulbagh. Where venues publish a guest capacity it ranges from ${capMin} to ${capMax}, and ${priceContact} of the ${n} publish no wedding price, so we list them as Contact Venue.`;
+
+const townIntro = (t) =>
+  count(t) === 1
+    ? `This venue has a ${t} address.`
+    : `These ${count(t)} venues have a ${t} address.`;
+
+const townLinks = {
+  Stellenbosch: { href: '/blog/wedding-venues-stellenbosch-town', label: 'Read the Stellenbosch guide' },
+  Franschhoek: { href: '/blog/best-wine-estate-venues-franschhoek', label: 'Read the Franschhoek guide' },
+};
+
+const faqs = [
+  {
+    q: 'How many wedding venues are in the Cape Winelands?',
+    a: `The Cape Vows directory lists ${n} wedding venues in the Cape Winelands: ${count('Stellenbosch')} in Stellenbosch, ${count('Franschhoek')} in Franschhoek, ${count('Somerset West')} in Somerset West and ${count('Tulbagh')} in Tulbagh.`,
+  },
+  {
+    q: 'Which Cape Winelands town has the most wedding venues?',
+    a: `${topTownsText}, with ${topCount} of the ${n} Cape Winelands venues in the Cape Vows directory.`,
+  },
+  {
+    q: 'Do all Cape Winelands venues publish their wedding prices?',
+    a: `No. ${pricePublished} of the ${n} venues publish a wedding price, which we show as a price tier. The other ${priceContact} are listed as Contact Venue, so ask for a quote when you enquire.`,
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: canonical,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: n,
+      itemListElement: TOWNS.flatMap((t) => byTown[t]).map((v, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `https://capevows.co.za/venues/${v.slug}`,
+        name: v.name,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://capevows.co.za/' },
+      { '@type': 'ListItem', position: 2, name: 'Venues', item: 'https://capevows.co.za/venues' },
+      { '@type': 'ListItem', position: 3, name: 'Cape Winelands', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+]);
+---
+
+<Base title={title} description={description} canonical={canonical}>
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd} />
+
+  <div class="blog-post">
+    <div class="section-eyebrow">Venue guide</div>
+    <h1 class="blog-post-title">Wedding Venues in the Cape Winelands</h1>
+
+    <p class="blog-post-intro">{intro}</p>
+
+    {TOWNS.map((t) => (
+      <div>
+        <h2 class="blog-post-h2">Wedding venues in {t} ({count(t)})</h2>
+        <p class="blog-post-p">{townIntro(t)}</p>
+        <ul class="blog-post-list">
+          {byTown[t].map((v) => (
+            <li class="blog-post-li">
+              <strong><a href={`/venues/${v.slug}`} class="blog-venue-link">{v.name}</a></strong>
+              <span>
+                {v.type} · {displayCapacity(v.capacity)} · {displayPrice(v.price)}
+                <br />
+                {v.highlight}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {townLinks[t] && (
+          <p class="blog-post-p">
+            <a href={townLinks[t].href} class="blog-venue-link">{townLinks[t].label}</a>
+          </p>
+        )}
+      </div>
+    ))}
+
+    <h2 class="blog-post-h2">How to choose</h2>
+    <p class="blog-post-p">{`Guest capacity ranges from ${capMin} to ${capMax} among the ${capPublished} venues that publish one, and ${capSmall} of them cap at 80 guests or fewer, so confirm your guest number first.`}</p>
+    <p class="blog-post-p">{`On-site accommodation is confirmed at ${accYes} of the ${n} venues, not yet confirmed at ${accUnconfirmed} and confirmed as not available at ${accNo}, so ask about it when you enquire.`}</p>
+    <p class="blog-post-p">{`Only ${pricePublished} of the ${n} venues publish a wedding price, so treat the price tiers as a guide. Our `}<a href="/blog/wedding-venue-prices-stellenbosch-winelands" class="blog-venue-link">guide to wedding venue prices in Stellenbosch and the Winelands</a>{' explains the tiers.'}</p>
+    <p class="blog-post-p">{'Peak season and wind are covered in our '}<a href="/blog/best-seasons-cape-wedding" class="blog-venue-link">guide to the best seasons for a Cape wedding</a>.</p>
+
+    <h2 class="blog-post-h2">Beyond the Winelands</h2>
+    <p class="blog-post-p">{'The Cape Vows directory also lists venues in the '}<a href="/venues?region=Overberg" class="blog-venue-link">Overberg</a>{', the '}<a href="/venues?region=Constantia%20Valley" class="blog-venue-link">Constantia Valley</a>{' and on the '}<a href="/venues?region=Atlantic%20Seaboard" class="blog-venue-link">Atlantic Seaboard</a>{'. For the coast, read our '}<a href="/blog/coastal-wedding-venues-cape-peninsula" class="blog-venue-link">guide to coastal wedding venues on the Cape Peninsula</a>.</p>
+
+    <h2 class="blog-post-h2">Frequently asked questions</h2>
+    {faqs.map((f) => (
+      <div>
+        <h3 class="hub-faq-q">{f.q}</h3>
+        <p class="blog-post-p">{f.a}</p>
+      </div>
+    ))}
+
+    <div class="blog-post-cta">
+      <a href="/venues?region=Cape%20Winelands" class="btn btn-primary">
+        Browse all Cape Winelands venues
+      </a>
+    </div>
+  </div>
+</Base>
